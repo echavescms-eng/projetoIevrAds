@@ -15,7 +15,7 @@
 <div class="app">
 <header class="topbar">
   <div class="brand"><div class="brand-mark" aria-hidden="true">VR</div><div><div class="brand-name">Vida Renovada</div><div class="brand-sub">Controle de doações</div></div></div>
-  <div class="userbox"><span class="user-label"><span class="user-dot" aria-hidden="true"></span>Sessão autorizada</span><button class="logout" type="button" id="logout">Sair</button></div>
+  <div class="userbox"><span class="user-label"><span class="user-dot" aria-hidden="true"></span>Modo demonstração</span><button class="logout" type="button" id="logout">Encerrar demonstração</button></div>
 </header>
 <div class="layout">
   <nav class="sidebar" aria-label="Navegação principal">
@@ -37,7 +37,7 @@
       <div class="notice" role="note"><span class="notice-icon" aria-hidden="true">!</span><div><strong>Atenção à validade</strong><p>1 lote de arroz vence em breve. Confira o estoque para planejar a distribuição.</p></div></div>
     </section>
     <section class="page" id="page-movement" aria-labelledby="movement-title">
-      <div class="heading-row"><div><p class="eyebrow">Estoque / movimentação</p><h1 class="page-title" id="movement-title">Registrar movimentação</h1><p class="lede">Informe os dados para manter o estoque atualizado.</p></div><span class="pill">Acesso autorizado</span></div>
+      <div class="heading-row"><div><p class="eyebrow">Estoque / movimentação</p><h1 class="page-title" id="movement-title">Registrar movimentação</h1><p class="lede">Informe os dados para manter o estoque atualizado.</p></div><span class="pill">Modo demonstração</span></div>
       <div class="panel form-panel">
         <div class="form-tabs" role="group" aria-label="Tipo de movimentação"><button class="tab-btn" type="button" id="tab-in" aria-pressed="true">Recebimento</button><button class="tab-btn" type="button" id="tab-out" aria-pressed="false">Distribuição</button></div>
         <form id="movement-form" novalidate>
@@ -82,7 +82,7 @@ function showPage(name){pages.forEach(p=>p.classList.toggle('active',p.id===`pag
 function setMode(next){mode=next;const incoming=next==='in';document.getElementById('tab-in').setAttribute('aria-pressed',String(incoming));document.getElementById('tab-out').setAttribute('aria-pressed',String(!incoming));document.getElementById('expiry-wrap').hidden=!incoming;document.querySelector('label[for="date"]').textContent=incoming?'Data do recebimento':'Data da distribuição';document.getElementById('quantity-help').textContent=incoming?'Informe a quantidade recebida.':'Informe a quantidade distribuída.';document.getElementById('save-button').textContent=incoming?'Salvar recebimento':'Salvar distribuição';document.getElementById('quantity').value=incoming?'10':'2';document.getElementById('form-error').hidden=true;syncSelection()}
 function syncSelection(){const key=document.getElementById('item').value;const item=stock[key];document.getElementById('unit').value=item.unit;document.getElementById('available').textContent=`${item.qty} ${item.unit}`;document.getElementById('stock-hint').hidden=mode==='in'}
 function renderStock(){document.querySelectorAll('#stock-rows tr').forEach(row=>{const item=stock[row.dataset.name];if(item)row.querySelector('.balance').textContent=`${item.qty} ${item.unit}`});document.getElementById('metric-lots').textContent=Object.values(stock).filter(v=>v.qty>0).length}
-navButtons.forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.mode)setMode(b.dataset.mode);showPage(b.dataset.goto)}));document.getElementById('tab-in').addEventListener('click',()=>setMode('in'));document.getElementById('tab-out').addEventListener('click',()=>setMode('out'));document.getElementById('item').addEventListener('change',syncSelection);document.getElementById('cancel-button').addEventListener('click',()=>showPage('home'));document.getElementById('logout').addEventListener('click',()=>{alert('Sessão de demonstração encerrada.');showPage('home')});
+navButtons.forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.mode)setMode(b.dataset.mode);showPage(b.dataset.goto)}));document.getElementById('tab-in').addEventListener('click',()=>setMode('in'));document.getElementById('tab-out').addEventListener('click',()=>setMode('out'));document.getElementById('item').addEventListener('change',syncSelection);document.getElementById('cancel-button').addEventListener('click',()=>showPage('home'));document.getElementById('logout').addEventListener('click',()=>{alert('Demonstração encerrada.');showPage('home')});
 document.getElementById('movement-form').addEventListener('submit',e=>{e.preventDefault();const qty=Number(document.getElementById('quantity').value);const error=document.getElementById('form-error');const key=document.getElementById('item').value;const item=stock[key];error.hidden=true;if(!Number.isFinite(qty)||qty<=0){error.textContent='Informe uma quantidade maior que zero.';error.hidden=false;return}if(mode==='out'&&qty>item.qty){error.textContent=`Quantidade maior que o saldo disponível (${item.qty} ${item.unit}). Reduza a quantidade.`;error.hidden=false;return}if(mode==='in'){item.qty=Number((item.qty+qty).toFixed(1));lastMessage=`Recebimento de ${qty} ${item.unit} de ${document.getElementById('item').selectedOptions[0].text} registrado. Saldo atualizado: ${item.qty} ${item.unit}.`}else{item.qty=Number((item.qty-qty).toFixed(1));lastMessage=`Distribuição de ${qty} ${item.unit} de ${document.getElementById('item').selectedOptions[0].text} registrada. Saldo atual: ${item.qty} ${item.unit}.`}renderStock();showPage('stock')});
 document.getElementById('search').addEventListener('input',e=>{const q=e.target.value.toLocaleLowerCase('pt-BR');document.querySelectorAll('#stock-rows tr').forEach(row=>row.hidden=!row.dataset.name.includes(q))});
 const initialScreen=new URLSearchParams(location.search).get('tela');
@@ -90,3 +90,5 @@ if(initialScreen==='movimentacao'){setMode('in');showPage('movement')}else if(in
 </script>
 </body>
 </html>
+
+
