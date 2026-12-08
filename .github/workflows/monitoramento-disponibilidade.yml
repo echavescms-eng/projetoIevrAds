@@ -1,0 +1,49 @@
+name: Monitoramento de disponibilidade
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar-site:
+    name: Verificar se o MVP está no ar
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Consultar a página pública do Vercel
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          URL="https://controle-doacoes-vida-renovada-mvp.vercel.app/"
+          BODY_FILE="/tmp/mvp-status.html"
+
+          HTTP_STATUS="$(curl --silent --show-error --location \
+            --connect-timeout 8 \
+            --max-time 20 \
+            --retry 2 \
+            --retry-delay 5 \
+            --retry-all-errors \
+            --output "$BODY_FILE" \
+            --write-out "%{http_code}" \
+            "$URL")" || {
+              CURL_STATUS=$?
+              echo "::error::DOWN: o site não respondeu após as tentativas (curl exit $CURL_STATUS)."
+              exit "$CURL_STATUS"
+            }
+
+          if [[ "$HTTP_STATUS" != "200" ]]; then
+            echo "::error::DOWN: o site respondeu com HTTP $HTTP_STATUS; esperado HTTP 200."
+            exit 1
+          fi
+
+          if ! grep -qF "Vida Renovada" "$BODY_FILE"; then
+            echo "::error::DOWN: o endereço respondeu, mas o conteúdo esperado do MVP não foi encontrado."
+            exit 1
+          fi
+
+          echo "::notice title=UP::O MVP respondeu com HTTP 200 e apresentou o conteúdo esperado."
