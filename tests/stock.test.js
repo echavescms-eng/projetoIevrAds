@@ -9,7 +9,12 @@ import {
 
 test("cria estoque inicial independente com quatro itens", () => {
   const stock = createInitialStock();
-  assert.deepEqual(getStockSummary(stock), { itemCount: 4, availableLots: 4 });
+  const summary = getStockSummary(stock);
+  assert.equal(summary.itemCount, 4);
+  assert.equal(summary.availableLots, 4);
+  assert.ok(Array.isArray(summary.expired));
+  assert.ok(Array.isArray(summary.dueToday));
+  assert.ok(Array.isArray(summary.dueSoon));
 
   stock.arroz.qty = 0;
   assert.equal(createInitialStock().arroz.qty, 8);
@@ -54,7 +59,7 @@ test("rejeita item inexistente, tipo inválido e distribuição acima do saldo",
   const stock = createInitialStock();
   assert.throws(
     () => applyMovement(stock, { key: "suco", mode: "in", quantity: 1 }),
-    /item não encontrado/i,
+    /produto não encontrado/i,
   );
   assert.throws(
     () => applyMovement(stock, { key: "arroz", mode: "invalid", quantity: 1 }),
