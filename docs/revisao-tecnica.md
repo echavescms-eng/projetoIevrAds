@@ -12,7 +12,7 @@ Para uso real, ainda é necessário persistir movimentações e saldos no servid
 
 ## Refatoração e legibilidade
 
-As operações de recebimento e distribuição agora passam por `applyMovement`, que valida os dados e atualiza o saldo. Métricas e busca são derivadas do estado do estoque; a busca normaliza acentos. Os registros e alertas de validade da tabela ainda são dados estáticos de demonstração.
+As operações de recebimento e distribuição passam por `applyMovement`, que valida os dados e atualiza os lotes. Os nomes podem ser digitados; a comparação ignora maiúsculas e acentos para alertar sobre produtos já cadastrados. Métricas, busca e avisos de validade são derivados do estado em memória. A validade é comparada à data local: vencido, vencendo hoje ou nos próximos 30 dias. Os dados iniciais continuam fictícios e são reiniciados ao recarregar a página.
 
 ## Testes e consistência
 
@@ -27,4 +27,5 @@ Antes de usar dados reais, é preciso implementar autenticação e autorização
 ## Resumo
 
 O MVP funciona como demonstração navegável e agora tem testes automatizados e CI para a lógica JavaScript coberta. Ainda não está pronto para operar um estoque real: faltam persistência, controles de acesso e regras completas de lotes e validade.
+
 
