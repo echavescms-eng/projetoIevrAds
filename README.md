@@ -6,6 +6,8 @@ Protótipo web responsivo para demonstrar o registro de recebimentos e distribui
 
 - Resumo de itens e lotes de exemplo.
 - Registro de recebimentos e distribuições com validação de quantidade e saldo.
+- Cadastro de produtos por nome digitado, com aviso para nomes já existentes e recebimentos separados por lote.
+- Alertas de validade calculados por lote: vencido, vence hoje e vencimento nos próximos 30 dias.
 - Busca de itens no estoque.
 - Navegação responsiva por telas.
 
@@ -24,5 +26,6 @@ Os dados são fictícios e mantidos somente em memória no navegador. Recarregar
 ## Revisão técnica
 
 A auto-revisão da arquitetura, legibilidade, refatoração e segurança está em [docs/revisao-tecnica.md](docs/revisao-tecnica.md).
+
 
 
